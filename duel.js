@@ -7,7 +7,7 @@ function waiting(msg='Warte auf Mitspieler …'){show('DUEL · WARTEN',`<div cla
 function disconnect(){if(!net)return;clearInterval(timer);net=null;show('VERBINDUNG GETRENNT','<p>Die Sitzung wurde beendet. Bitte ein neues Spiel starten.</p>'+B('go','Hauptmenü'));on('go',home)}
 home=function(){net=null;pending=null;shopParallel=false;qualPrecision=false;try{peer?.destroy()}catch{}peer=null;link=null;original.home();R.insertAdjacentHTML('beforeend',B('online','📱 Multiplayer · 2 Handys',true));on('online',lobby)};
 function lobby(){show('NUMBER RUSH DUEL','<p>Beide Handys öffnen dieselbe App. Internet für den Verbindungsaufbau erforderlich.</p><input id="room" maxlength="6" placeholder="6-stelliger Spielcode" inputmode="numeric">'+B('host','Spiel erstellen',true)+B('join','Spiel beitreten',true)+B('back','Zurück'));on('back',home);on('host',()=>connectRoom(true));on('join',()=>connectRoom(false))}
-function connectRoom(host){room=host?String(rnd(100000,999999)):$('room').value.trim();if(!/^\d{6}$/.test(room))return alert('Bitte sechs Ziffern eingeben.');if(!window.Peer)return alert('Verbindungsbibliothek nicht geladen. Internet prüfen.');seat=host?0:1;net={host};waiting(host?'Spielcode: '+room:'Verbinde …');peer=host?new Peer('number-rush-duel-v11-'+room):new Peer();peer.on('error',e=>{if(net)disconnect()});peer.on('open',()=>{if(!host)attach(peer.connect('number-rush-duel-v11-'+room,{reliable:true}))});peer.on('connection',c=>{if(link)c.close();else attach(c)});}
+function connectRoom(host){room=host?String(rnd(100000,999999)):$('room').value.trim();if(!/^\d{6}$/.test(room))return alert('Bitte sechs Ziffern eingeben.');if(!window.Peer)return alert('Verbindungsbibliothek nicht geladen. Internet prüfen.');seat=host?0:1;net={host};waiting(host?'Spielcode: '+room:'Verbinde …');peer=host?new Peer('number-rush-duel-v12-'+room):new Peer();peer.on('error',e=>{if(net)disconnect()});peer.on('open',()=>{if(!host)attach(peer.connect('number-rush-duel-v12-'+room,{reliable:true}))});peer.on('connection',c=>{if(link)c.close();else attach(c)});}
 function attach(c){link=c;c.on('open',()=>profile());c.on('data',receive);c.on('close',disconnect);c.on('error',disconnect)}
 function profile(){let q={n:'',a:seat,v:0};function draw(){show('DEIN CHARAKTER',`<input id="nm" maxlength="24" placeholder="Name" value="${esc(q.n)}"><div class="grid">${names.map((n,j)=>`<button data-j="${j}" class="${q.a===j?'sel':''}">${art(j,80)}${n}</button>`).join('')}</div>`+(seat===0?'<label><input id="fast" type="checkbox"> Schnellspiel</label>':'')+B('go','Bereit',true));$('nm').oninput=()=>q.n=$('nm').value;bind(j=>{q.a=j;draw()});on('go',()=>{if(seat===0)net.fast=$('fast').checked;net.me=q;send({type:'profile',q});waiting();maybeStart()})}draw()}
 function maybeStart(){if(!net?.host||!net.me||!net.other)return;S={fast:net.fast,P:[net.me,net.other].map((q,i)=>player(q.n||'Spieler '+(i+1),q.a,q.v)),count:2,p:0,round:0,last:-1,pairs:{},history:[],settings:{...settings},lastSupply:0};beginSupply(true)}
@@ -25,7 +25,28 @@ qualTurn=function(){if(!net)return original.qualTurn();if(!net.host)return;S.qg=
 function returnState(){send({type:'state',id:activeJob,state:S});waiting()}
 function turn(phase,t,who,fn){if(!net)return fn();if(!net.host)return returnState();if(who===0){send({type:'notice',msg:t==='w'?'Du wirst angegriffen! Warte, bis der Gegner seine Gegenstände gewählt hat.':'Warte, bis der Verteidiger seine Gegenstände gewählt hat.'});return fn()}let id=++serial;pending={id,cb:()=>({shop:shopReady,role:role,weapon:weapon,skill:skill,qual:qualTurn}[S.netNext.phase])(S.netNext.t)};send({type:'job',id,kind:'turn',arg:{phase,t},state:S});waiting(t==='w'?'Du wirst angegriffen! Warte, bis der Gegner seine Gegenstände gewählt hat.':'Warte, bis der Verteidiger seine Gegenstände gewählt hat.')}
 shopReady=function(){if(!net)return original.shopReady();if(shopParallel){shopParallel=false;done({player:S.P[seat],phase:S.shopPhase[seat]});return}if(!net.host)return;both('shop',null,rs=>{rs.forEach((v,i)=>{S.P[i]=v.player;S.shopPhase[i]=v.phase});S.p=S.queue.length;original.shopReady()})};
-function duelIntel(t){let p=S.pre[t],enemy=S.P[t==='w'?S.D:S.A];if(p.items.includes(31)){let q=I.map((x,j)=>j).filter(j=>enemy.inv[j]&&['w','d'].includes(I[j].t));p.notes.push(q.length?'🔮 Inventar: '+I[pick(q)].n:'🔮 Keine kaufbare Waffe oder Verteidigung gefunden')}}
+function duelIntel(t){
+ let p=S.pre[t],enemyIndex=t==='w'?S.D:S.A;
+ if(p.items.includes(31)){
+  let inv=S.intelInventory?.[enemyIndex]||S.P[enemyIndex].inv;
+  let q=I.map((x,j)=>j).filter(j=>inv[j]>0&&['w','d'].includes(I[j].t)&&I[j].c>0);
+  p.orb=q.length?pick(q):null;
+  p.notes.push(p.orb===null?'🔮 Keine kaufbare Waffe oder Verteidigung gefunden':'🔮 Inventar: '+I[p.orb].n);
+ }
+}
+function showDuelIntel(t,next){
+ let p=S.pre[t],cards=[];
+ if(p.items.includes(31))cards.push({title:'🔮 GLASKUGEL',tool:31,j:p.orb,msg:p.orb==null?'Der Gegner besaß zu Beginn des Duells keine kaufbare Waffe oder Verteidigung.':'Dein Gegner besitzt zu Beginn des Duells:'});
+ if(t==='d'&&p.items.includes(29)){
+  let blocked=S.pre.w.items.includes(30),j=blocked?null:S.C.w?.j;
+  cards.push({title:blocked?'💨 TELESKOP BLOCKIERT':'🔭 TELESKOP',tool:29,j,msg:blocked?'Dein Gegner hat ein Räuchermännchen eingesetzt. Seine Waffe bleibt geheim.':j==null?'Keine Waffeninformation verfügbar.':'Dein Gegner greift an mit:'});
+ }
+ let i=0;
+ function draw(){if(i>=cards.length)return next();let c=cards[i],x=c.j==null?null:I[c.j];
+ show(c.title,roleBanner(t)+`<div class="panel" style="text-align:center;animation:intelReveal .45s ease-out"><div style="font-size:64px">${I[c.tool].e}</div><h2>${esc(c.msg)}</h2>${x?`<div class="panel"><div style="font-size:64px">${x.e}</div><h2>${esc(x.n)}</h2><p>${range(x)}</p><p>${esc(effect(x))}</p></div>`:''}<small>Nur für dich · ${i+1}/${cards.length}</small></div><style>@keyframes intelReveal{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}</style>`+B('go','Weiter',true));
+ itemSound(I[c.tool]);on('go',()=>{i++;draw()});}
+ draw();
+}
 role=function(t){if(!net)return original.role(t);if(!net.host){S.netNext={phase:'role',t};return returnState()}turn('role',t,t==='w'?S.A:S.D,()=>original.role(t))};
 weapon=function(t){if(!net)return original.weapon(t);if(!net.host){S.netNext={phase:'weapon',t};return returnState()}turn('weapon',t,t==='w'?S.A:S.D,()=>original.weapon(t))};
 skill=function(t){if(!net)return original.skill(t);if(!net.host){S.netNext={phase:'skill',t};return returnState()}let gs=[];gs[S.A]=S.gp.w;gs[S.D]=S.gp.d;both('mini',gs,rs=>{for(let k of ['w','d'])S.C[k].pct=S.pre[k].items.includes(32)?100:rs[k==='w'?S.A:S.D];reveal()})};
