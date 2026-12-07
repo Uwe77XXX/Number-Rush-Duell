@@ -1,4 +1,4 @@
-/* Number Rush 1.8.1: Supabase public API, authenticated anonymous sessions. */
+/* Number Rush 1.9: Supabase public API, authenticated anonymous sessions. */
 const NR_URL='https://dhajqpxyymhedlakjvbz.supabase.co';
 const NR_KEY='sb_publishable_iKpNgnACGSQTdsOjlTKQJQ_404BcQDJ';
 let nrSession=read('nr18Session',null), nrAuthJob=null;

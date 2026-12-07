@@ -1,8 +1,7 @@
-# Number Rush Duell 1.8.1 – Online-Beta
-Alle Dateien aus diesem ZIP ins bisherige GitHub-Pages-Repository hochladen. Beide Geräte müssen 1.8.1 verwenden. Die beiden bereits ausgeführten SQL-Migrationen nicht erneut ausführen.
-
-Im Hauptmenü ein Profil auswählen und „Global teilnehmen“ bestätigen. Danach Online-Verbindung prüfen. Ranglistenduell auf beiden Geräten im Multiplayer-Menü aktivieren. Host erstellt Raum, Gast gibt Code ein. Am Ende müssen beide „Ergebnis online bestätigen“ drücken. Bei pending erneut prüfen. Rangliste und Online-Duelle im Hauptmenü öffnen.
-
-Die Rangliste verwendet die vorhandenen Supabase-RPCs. Keine geheimen Schlüssel im Paket. Projekt-URL und Publishable Key wurden aus Screenshots übertragen; bei Auth-Fehler bitte exakt aus Supabase kopieren und in online.js ersetzen. Lokale Profile und Rekorde bleiben erhalten. Online-Identität hängt an Browser-Sitzung; keine Wiederherstellung bei Löschen der Browserdaten. Globale Minispielrekorde noch nicht integriert. Keine vollständige serverseitige Spielvalidierung; abgesprochene Ergebnisse bleiben möglich. Vor öffentlicher Freigabe CAPTCHA, Datenschutz, Löschfunktion und Missbrauchsschutz ergänzen. Keine Live-Tests durchgeführt.
-
-Update: Ranglistenduelle: Nachschub fest alle 4 Runden. Freundschaftsduelle: Standard 4, bestehende gespeicherte Einstellungen bleiben erhalten.
+# Number Rush Duell 1.9
+1. In Supabase SQL Editor die separate Datenbank Teil 3 SQL ausführen. Teil 1/2 nicht erneut ausführen.
+2. Alle Dateien dieses ZIP ins bestehende GitHub-Repository hochladen, ersetzen und committen.
+3. Beide Handys neu laden. Keine Browserdaten löschen: lokale Profile und anonyme Anmeldung bleiben dort gespeichert.
+4. Hauptmenü: Statistik synchronisieren. Rangliste > Globale Rangliste > Gesamt, Sortierung Spiele/Siege.
+5. Erneut synchronisieren: keine zusätzlichen Einträge. Neue abgeschlossene Spiele werden automatisch übertragen; bei Offline-Spiel beim nächsten Online-Start oder Verbindungswechsel.
+Lokale Ergebnisse und Computerpartien sind selbst gemeldet und verändern keine Elo-Punkte. Bestätigte Multiplayer-Ergebnisse haben Vorrang bei gleicher Match-ID. Alte lokale Einzelspieler werden als Computer, alte Freundschaftsduelle als Multiplayer eingeordnet. Alte nicht aufgezeichnete Spiele können nicht rekonstruiert werden. Bei lokalen Mehrspielerpartien wird das aktive Profil Spieler 1 zugeordnet; weitere vorhandene Profile können über exakt passenden Namen zugeordnet werden. Nur bereits für globale Teilnahme registrierte Profile werden automatisch synchronisiert. Keine globale Minispielwertung oder Kontowiederherstellung in diesem Update.
