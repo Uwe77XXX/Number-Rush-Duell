@@ -1,0 +1,6 @@
+Number Rush Duell 1.9.2
+https://uwe77xxx.github.io/Number-Rush-Duell/
+Upload all files to the existing GitHub repository. Both phones must use 1.9.2.
+No new Supabase migration; existing 1.9.1 SQL remains required.
+Identical minigames: local mode selection or multiplayer lobby host checkbox; mandatory for ranked matches. Shared seed for random sequences; timing and player actions can cause different subsequent layouts.
+Wake lock requires browser support and HTTPS. Reconnection preserves live session in memory, not after page reload or OS termination. Active timed minigames may expire during interruptions. Back protection uses browser history and confirmation, not OS-level interception.
